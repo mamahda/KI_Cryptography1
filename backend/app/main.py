@@ -25,6 +25,8 @@ from app.routers import (
     profile,
     sharing_requests,
     teams,
+    sharing_keys,
+    sharing_transfer,
 )
 
 settings = get_settings()
@@ -134,9 +136,9 @@ for router in (
     items.router,
     judges.router,
     admin.router,
-    # Assignment 2. Setelah branch anggota 2 dan 3 digabung, tambahkan juga
-    # sharing_keys.router dan sharing_transfer.router (import di atas).
     sharing_requests.router,
+    sharing_keys.router,
+    sharing_transfer.router,
 ):
     app.include_router(router, prefix="/api")
 

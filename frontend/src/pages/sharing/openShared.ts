@@ -6,7 +6,7 @@ import {
   type SharingPublicKey,
   type SharingRequest,
 } from '@/api'
-import { decryptSharedData, decryptWrappedKey, unlockPrivateKey } from './sharingCrypto'
+import { decryptSharedData, decryptWrappedKey, unlockPrivateKey } from './devCrypto'
 
 /** Upper bounds for the files the user picks; both are small JSON documents. */
 export const MAX_KEY_FILE_BYTES = 256 * 1024

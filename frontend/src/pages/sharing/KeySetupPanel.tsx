@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { isApiClientError, sharingApi } from '@/api'
 import { BTN_PRIMARY, BTN_SECONDARY, CARD, INPUT, LABEL, RECESSED, SECTION_HEADING } from '@/components/ui/tokens'
 import { downloadJson } from './download'
-import { generateKeyBackup } from './sharingCrypto'
+import { generateKeyBackup } from './devCrypto'
 import { SHARING_KEY_QUERY_KEY } from './queryKeys'
 import { ErrorNote } from './shared'
 
