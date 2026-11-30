@@ -5,26 +5,18 @@ import re
 import sqlite3
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, Response
 from fastapi.responses import JSONResponse
 
 from app.core.config import Settings, get_settings
 from app.core.security import CurrentUser, require_roles
-from app.db.sharing import get_request
+from app.db.sharing import SHAREABLE_FIELDS, get_request, not_found
 from app.dependencies import get_db
 
 router = APIRouter(prefix="/sharing/requests", tags=["sharing"])
 
-SHAREABLE_FIELDS = (
-    "full_name", "nim", "study_program", "institution", "birth_date",
-    "domicile", "phone", "ktp", "ktm", "twibbon",
-)
 NO_STORE = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
 _STORAGE_NAME = re.compile(r"[0-9a-f-]{36}\.enc\Z")
-
-
-def _not_found() -> HTTPException:
-    return HTTPException(404, {"code": "not_found", "message": "Data tidak ditemukan"})
 
 
 def _grants(db: sqlite3.Connection, request_id: str) -> list[sqlite3.Row]:
@@ -70,17 +62,17 @@ def get_key_file(
     )
     rows = _grants(db, request_id)
     if not rows:
-        raise _not_found()
+        raise not_found()
     key_ids = {row["recipient_key_id"] for row in rows}
     if len(key_ids) != 1:
-        raise _not_found()
+        raise not_found()
     key_id = key_ids.pop()
     key = db.execute(
         "SELECT 1 FROM sharing_public_keys WHERE id = ? AND user_id = ?",
         (key_id, sharing["requester_id"]),
     ).fetchone()
     if key is None:
-        raise _not_found()
+        raise not_found()
     payload = {
         "format": "schematics-share-keys-v1",
         "request_id": request_id,
@@ -122,17 +114,17 @@ def get_shared_ciphertext(
     get_request(db, request_id, current_user.id, party="requester", status="approved")
     row = next((r for r in _grants(db, request_id) if r["item_id"] == item_id), None)
     if row is None:
-        raise _not_found()
+        raise not_found()
     if row["path"] is None:
         if row["storage"] != "db" or row["blob"] is None:
-            raise _not_found()
+            raise not_found()
         data = row["blob"]
     else:
         if row["storage"] != "fs" or not _STORAGE_NAME.fullmatch(row["path"]):
-            raise _not_found()
+            raise not_found()
         target = Path(settings.storage_dir_abs) / row["path"]
         try:
             data = target.read_bytes()
         except OSError:
-            raise _not_found() from None
+            raise not_found() from None
     return Response(data, media_type="application/octet-stream", headers=NO_STORE)
