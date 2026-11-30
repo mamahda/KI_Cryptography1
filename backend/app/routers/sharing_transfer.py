@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 
 from app.core.config import Settings, get_settings
 from app.core.security import CurrentUser, require_roles
-from app.db.settings_store import get_setting
+from app.db.sharing import get_request
 from app.dependencies import get_db
 
 router = APIRouter(prefix="/sharing/requests", tags=["sharing"])
@@ -25,32 +25,6 @@ _STORAGE_NAME = re.compile(r"[0-9a-f-]{36}\.enc\Z")
 
 def _not_found() -> HTTPException:
     return HTTPException(404, {"code": "not_found", "message": "Data tidak ditemukan"})
-
-
-def _authorized_request(
-    db: sqlite3.Connection, request_id: str, user_id: str, *, owner: bool,
-) -> sqlite3.Row:
-    """Check the approved request and current consent of both parties."""
-    row = db.execute(
-        "SELECT r.*, o.disabled AS owner_disabled, p.disabled AS requester_disabled "
-        "FROM sharing_requests r "
-        "JOIN users o ON o.id = r.owner_id "
-        "JOIN users p ON p.id = r.requester_id "
-        "WHERE r.id = ? AND r.status = 'approved'",
-        (request_id,),
-    ).fetchone()
-    if (row is None or row["owner_id" if owner else "requester_id"] != user_id
-            or row["owner_disabled"] or row["requester_disabled"]):
-        raise _not_found()
-    policy = get_setting(db, "privacy_policy_version")
-    for party_id in (row["owner_id"], row["requester_id"]):
-        consent = db.execute(
-            "SELECT 1 FROM consents WHERE user_id = ? AND policy_version = ? "
-            "AND withdrawn_at IS NULL", (party_id, policy),
-        ).fetchone()
-        if consent is None:
-            raise _not_found()
-    return row
 
 
 def _grants(db: sqlite3.Connection, request_id: str) -> list[sqlite3.Row]:
@@ -91,7 +65,9 @@ def get_key_file(
     current_user: CurrentUser = Depends(require_roles("peserta")),
     db: sqlite3.Connection = Depends(get_db),
 ) -> JSONResponse:
-    sharing = _authorized_request(db, request_id, current_user.id, owner=True)
+    sharing = get_request(
+        db, request_id, current_user.id, party="owner", status="approved"
+    )
     rows = _grants(db, request_id)
     if not rows:
         raise _not_found()
@@ -129,7 +105,7 @@ def list_shared_items(
     current_user: CurrentUser = Depends(require_roles("peserta")),
     db: sqlite3.Connection = Depends(get_db),
 ) -> JSONResponse:
-    _authorized_request(db, request_id, current_user.id, owner=False)
+    get_request(db, request_id, current_user.id, party="requester", status="approved")
     return JSONResponse(
         {"items": [_metadata(row) for row in _grants(db, request_id)]},
         headers=NO_STORE,
@@ -143,7 +119,7 @@ def get_shared_ciphertext(
     db: sqlite3.Connection = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> Response:
-    _authorized_request(db, request_id, current_user.id, owner=False)
+    get_request(db, request_id, current_user.id, party="requester", status="approved")
     row = next((r for r in _grants(db, request_id) if r["item_id"] == item_id), None)
     if row is None:
         raise _not_found()
