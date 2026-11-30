@@ -164,7 +164,7 @@ describe('Sharing flow', () => {
     await user.type(screen.getByTestId(`open-passphrase-${requestId}`), 'frasa-yang-salah')
     await user.click(screen.getByTestId(`open-btn-${requestId}`))
 
-    expect(await screen.findByTestId(`open-error-${requestId}`)).toHaveTextContent('Passphrase salah')
+    expect(await screen.findByTestId(`open-error-${requestId}`)).toHaveTextContent('passphrase salah')
     await waitFor(() =>
       expect(screen.queryByTestId(`opened-items-${requestId}`)).not.toBeInTheDocument(),
     )

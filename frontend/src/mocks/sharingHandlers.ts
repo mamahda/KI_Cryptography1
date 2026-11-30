@@ -1,9 +1,8 @@
 /**
- * Development-only mock of the sharing endpoints (KONTRAK_SHARING_ASSIGNMENT_2.md
- * section 4) so the sharing UI works before the real backend is wired in. It
- * produces genuine ciphertexts and RSA-wrapped keys, so the browser decryption
- * path is exercised for real. Remove together with the other mocks once the
- * backend routers are registered.
+ * Mock of the sharing endpoints (backend/API.md, Assignment 2) for standalone
+ * frontend development (MSW mode) and tests. It produces genuine AES-CTR+HMAC
+ * ciphertexts and RSA-OAEP-wrapped keys, so the browser decryption path is
+ * exercised for real; the sample items are fixed data.
  */
 import { http, HttpResponse } from 'msw'
 import {
