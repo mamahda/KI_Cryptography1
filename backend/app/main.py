@@ -23,9 +23,7 @@ from app.routers import (
     judges,
     privacy,
     profile,
-    sharing_keys,
     sharing_requests,
-    sharing_transfer,
     teams,
 )
 
@@ -136,10 +134,9 @@ for router in (
     items.router,
     judges.router,
     admin.router,
-    # Assignment 2: akses (anggota 1), public key (anggota 2), transfer (anggota 3).
-    sharing_keys.router,
+    # Assignment 2. Setelah branch anggota 2 dan 3 digabung, tambahkan juga
+    # sharing_keys.router dan sharing_transfer.router (import di atas).
     sharing_requests.router,
-    sharing_transfer.router,
 ):
     app.include_router(router, prefix="/api")
 
