@@ -1,4 +1,4 @@
-// STUB fase 0: diimplementasikan Anggota 4 sesuai Bagian 3.13 (pola sharing.ts).
+import { fetchApi, uploadFileWithProgress } from './http'
 import type {
   RegisterSigningKeyBody,
   SignatureStatus,
@@ -10,33 +10,46 @@ import type {
   SignPrepareResponse,
 } from './signingTypes'
 
-function notImplemented(): never {
-  throw new Error('not implemented')
-}
+const BASE = '/api/signing'
 
 export const signingApi = {
-  getMyKey(_signal?: AbortSignal): Promise<SigningKeyResponse> {
-    return notImplemented()
+  getMyKey(signal?: AbortSignal): Promise<SigningKeyResponse> {
+    return fetchApi<SigningKeyResponse>(`${BASE}/keys/me`, { signal })
   },
+
   createChallenge(): Promise<SigningChallenge> {
-    return notImplemented()
+    return fetchApi<SigningChallenge>(`${BASE}/keys/challenge`, { method: 'POST', body: {} })
   },
-  registerKey(_body: RegisterSigningKeyBody): Promise<SigningCertificate> {
-    return notImplemented()
+
+  registerKey(body: RegisterSigningKeyBody): Promise<SigningCertificate> {
+    return fetchApi<SigningCertificate>(`${BASE}/keys`, { method: 'POST', body })
   },
+
   revokeKey(): Promise<void> {
-    return notImplemented()
+    return fetchApi<void>(`${BASE}/keys/me`, { method: 'DELETE' })
   },
+
   prepareProposalSign(): Promise<SignPrepareResponse> {
-    return notImplemented()
+    return fetchApi<SignPrepareResponse>('/api/teams/me/proposal/sign/prepare', {
+      method: 'POST',
+      body: {},
+    })
   },
-  completeProposalSign(_body: SignCompleteBody): Promise<SignCompleteResponse> {
-    return notImplemented()
+
+  completeProposalSign(body: SignCompleteBody): Promise<SignCompleteResponse> {
+    return fetchApi<SignCompleteResponse>('/api/teams/me/proposal/sign/complete', {
+      method: 'POST',
+      body,
+    })
   },
-  getItemSignature(_itemId: string, _signal?: AbortSignal): Promise<SignatureStatus> {
-    return notImplemented()
+
+  getItemSignature(itemId: string, signal?: AbortSignal): Promise<SignatureStatus> {
+    return fetchApi<SignatureStatus>(`/api/items/${encodeURIComponent(itemId)}/signature`, {
+      signal,
+    })
   },
-  verifyPdf(_file: File): Promise<SignatureStatus> {
-    return notImplemented()
+
+  verifyPdf(file: File): Promise<SignatureStatus> {
+    return uploadFileWithProgress<SignatureStatus>(`${BASE}/verify`, file)
   },
 }

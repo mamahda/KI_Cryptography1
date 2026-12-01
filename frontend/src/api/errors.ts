@@ -27,6 +27,27 @@ export const SERVER_API_ERROR_CODES = [
   'deadline_passed',
   'policy_outdated',
   'finalize_requirements',
+  // 409 (sharing)
+  'key_required',
+  'aes_unavailable',
+  'sharing_wrap_failed',
+  'already_decided',
+  // 400/409/422 (signing)
+  'challenge_invalid',
+  'invalid_public_key',
+  'pop_invalid',
+  'pdf_invalid',
+  'pdf_encrypted',
+  'session_invalid',
+  'signature_invalid',
+  'signed_pdf_invalid',
+  'verification_required',
+  'key_exists',
+  'profile_incomplete',
+  'proposal_missing',
+  'proposal_changed',
+  'already_signed',
+  'not_pdf',
   // 413
   'too_large',
   // 415
