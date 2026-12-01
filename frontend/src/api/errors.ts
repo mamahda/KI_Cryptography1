@@ -38,16 +38,12 @@ export const SERVER_API_ERROR_CODES = [
   'internal_error',
 ] as const
 
-export type ServerApiErrorCode = (typeof SERVER_API_ERROR_CODES)[number]
-
 export const CLIENT_TRANSPORT_ERROR_CODES = [
   'network_error',
   'parse_error',
   'aborted',
   'unknown_error',
 ] as const
-
-export type ClientTransportErrorCode = (typeof CLIENT_TRANSPORT_ERROR_CODES)[number]
 
 export const API_ERROR_CODES = [
   ...SERVER_API_ERROR_CODES,
@@ -67,16 +63,6 @@ export interface ApiErrorDetails {
   fields?: Record<string, string>
   missing?: FinalizeMissingReason[]
   [key: string]: unknown
-}
-
-export interface ApiErrorPayload {
-  code: ApiErrorCode
-  message: string
-  details?: ApiErrorDetails | null
-}
-
-export interface ApiErrorEnvelope {
-  error: ApiErrorPayload
 }
 
 export class ApiClientError extends Error {

@@ -20,8 +20,6 @@ export const VERIFICATION_STATUSES = [
 ] as const
 export type VerificationStatus = (typeof VERIFICATION_STATUSES)[number]
 
-export type AdminVerificationDecision = 'terverifikasi' | 'ditolak'
-
 export const TEAM_STATUSES = ['draft', 'final'] as const
 export type TeamStatus = (typeof TEAM_STATUSES)[number]
 

@@ -741,13 +741,6 @@ export function setMockRegistrationDeadline(deadlineIso: string): void {
   }
 }
 
-export function setMockMaxTeamSize(maxTeamSize: number): void {
-  mockState.settings = {
-    ...mockState.settings,
-    max_team_size: maxTeamSize,
-  }
-}
-
 export function setMockTeamStatus(teamId: string, status: TeamStatus): boolean {
   const existing = mockState.teams.get(teamId)
   if (!existing) {
