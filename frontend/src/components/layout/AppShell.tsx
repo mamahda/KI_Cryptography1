@@ -14,7 +14,6 @@ import {
   Users,
 } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import markUrl from '@/assets/brand/schematics-mark.svg'
 import saturnusUrl from '@/assets/brand/saturnus.svg'
 import { apiClient, type Me, type UserRole } from '@/api'
 import {
@@ -168,7 +167,7 @@ function TopBar() {
     >
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 lg:px-[90px]">
         <NavLink to="/" className={`${FOCUS} flex items-center gap-2.5 rounded-lg`}>
-          <img src={markUrl} alt="" className="h-8 w-auto" />
+          <img src="/favicon.png" alt="" className="h-8 w-auto" />
           <span className="font-display text-lg font-semibold text-white">
             Schematics NIC 2026
           </span>
