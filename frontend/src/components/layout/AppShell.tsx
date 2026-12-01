@@ -2,15 +2,16 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import {
   FileCheck2,
+  FileText,
   Gauge,
   Gavel,
   Home,
   LogOut,
   ScrollText,
+  Send,
   Share2,
   ShieldCheck,
   SlidersHorizontal,
-  User,
   Users,
 } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -37,8 +38,10 @@ interface NavItem {
 
 const NAV_BY_ROLE: Record<UserRole, NavItem[]> = {
   peserta: [
-    { to: '/dashboard', label: 'Home', Icon: Home },
-    { to: '/profile', label: 'Profil Saya', Icon: User },
+    { to: '/dashboard', label: 'Dashboard', Icon: Home },
+    { to: '/team', label: 'Tim', Icon: Users, end: true },
+    { to: '/profile', label: 'Submission Personal', Icon: FileText },
+    { to: '/team/submission', label: 'Submission Tim', Icon: Send },
     { to: '/sharing', label: 'Berbagi Data', Icon: Share2 },
     { to: '/encryption-inspector', label: 'Encryption Inspector', Icon: ShieldCheck },
   ],

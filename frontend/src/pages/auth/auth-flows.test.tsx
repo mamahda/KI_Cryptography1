@@ -115,7 +115,7 @@ describe('Authentication, Explicit Privacy Consent & Route Guards', () => {
     await user.click(submitConsentBtn)
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /^Ruang Peserta$/ })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: /^Dashboard$/ })).toBeInTheDocument()
     })
   })
 
@@ -170,7 +170,7 @@ describe('Authentication, Explicit Privacy Consent & Route Guards', () => {
     )
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /^Ruang Peserta$/ })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: /^Dashboard$/ })).toBeInTheDocument()
     })
   })
 
