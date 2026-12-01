@@ -1,6 +1,6 @@
 import pytest
 
-from app.signing.der import encode_length, tlv
+from app.signing.der import encode_length, integer, tlv
 
 
 @pytest.mark.parametrize(
@@ -41,3 +41,22 @@ def test_tlv_combines_tag_length_and_content(
     tag: int, content: bytes, expected_header: str
 ) -> None:
     assert tlv(tag, content) == bytes.fromhex(expected_header) + content
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (0, bytes.fromhex("02 01 00")),
+        (127, bytes.fromhex("02 01 7f")),
+        (128, bytes.fromhex("02 02 00 80")),
+        (256, bytes.fromhex("02 02 01 00")),
+        (2**2048, bytes.fromhex("02 82 01 01 01") + b"\x00" * 256),
+    ],
+)
+def test_integer_uses_minimal_positive_der_encoding(value: int, expected: bytes) -> None:
+    assert integer(value) == expected
+
+
+def test_integer_rejects_negative_values() -> None:
+    with pytest.raises(ValueError):
+        integer(-1)

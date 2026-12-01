@@ -18,7 +18,14 @@ def tlv(tag: int, content: bytes) -> bytes:
 
 
 def integer(value: int) -> bytes:
-    raise NotImplementedError
+    if value < 0:
+        raise ValueError("DER INTEGER harus bernilai nonnegatif")
+
+    byte_count = max(1, (value.bit_length() + 7) // 8)
+    content = value.to_bytes(byte_count, "big")
+    if content[0] & 0x80:
+        content = b"\x00" + content
+    return tlv(0x02, content)
 
 
 def boolean(value: bool) -> bytes:
