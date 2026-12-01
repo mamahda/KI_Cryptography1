@@ -27,6 +27,7 @@ from app.routers import (
     teams,
     sharing_keys,
     sharing_transfer,
+    signing,
 )
 
 settings = get_settings()
@@ -139,6 +140,7 @@ for router in (
     sharing_requests.router,
     sharing_keys.router,
     sharing_transfer.router,
+    signing.router,
 ):
     app.include_router(router, prefix="/api")
 
