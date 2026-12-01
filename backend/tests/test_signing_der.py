@@ -1,6 +1,6 @@
 import pytest
 
-from app.signing.der import encode_length
+from app.signing.der import encode_length, tlv
 
 
 @pytest.mark.parametrize(
@@ -26,3 +26,18 @@ def test_encode_length_uses_shortest_der_encoding(length: int, expected: str) ->
 def test_encode_length_rejects_lengths_outside_contract(length: int) -> None:
     with pytest.raises(ValueError):
         encode_length(length)
+
+
+@pytest.mark.parametrize(
+    ("tag", "content", "expected_header"),
+    [
+        (0x05, b"", "05 00"),
+        (0x04, b"\x00\xff", "04 02"),
+        (0x04, b"x" * 127, "04 7f"),
+        (0x04, b"x" * 128, "04 81 80"),
+    ],
+)
+def test_tlv_combines_tag_length_and_content(
+    tag: int, content: bytes, expected_header: str
+) -> None:
+    assert tlv(tag, content) == bytes.fromhex(expected_header) + content

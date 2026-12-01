@@ -14,7 +14,7 @@ def encode_length(n: int) -> bytes:
 
 
 def tlv(tag: int, content: bytes) -> bytes:
-    raise NotImplementedError
+    return bytes([tag]) + encode_length(len(content)) + content
 
 
 def integer(value: int) -> bytes:
