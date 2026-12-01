@@ -42,35 +42,25 @@ function warningReasons(status: SignatureStatus): string[] {
   return reasons
 }
 
-/** Signature state of one PDF item (`GET /api/items/{id}/signature`). */
-export function SignatureStatusChip({ itemId }: { itemId: string }) {
-  const query = useQuery({
-    queryKey: ['signing', 'signature', itemId],
-    queryFn: ({ signal }) => signingApi.getItemSignature(itemId, signal),
-  })
-
-  if (query.isPending) {
-    return (
-      <p data-testid="signature-chip-loading" className="text-xs text-ink-3">
-        Memeriksa tanda tangan...
-      </p>
-    )
-  }
-  if (query.isError) {
-    return (
-      <p data-testid="signature-chip-error" className="text-xs text-ink-3">
-        Status tanda tangan tidak dapat dimuat.
-      </p>
-    )
-  }
-
-  const status = query.data
+/** Renders one signature status; `defaultOpen` shows the details without a click. */
+export function SignatureStatusView({
+  status,
+  defaultOpen = false,
+}: {
+  status: SignatureStatus
+  defaultOpen?: boolean
+}) {
   const { label, className, Icon } = VERDICT_COPY[status.verdict]
   const chipLabel = status.status === 'unsigned' ? 'Belum ditandatangani' : label
   const reasons = status.verdict === 'warning' ? warningReasons(status) : []
 
   return (
-    <details data-testid="signature-chip" data-verdict={status.verdict} className="text-xs">
+    <details
+      data-testid="signature-chip"
+      data-verdict={status.verdict}
+      open={defaultOpen}
+      className="text-xs"
+    >
       <summary
         className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-medium whitespace-nowrap ${className}`}
       >
@@ -95,4 +85,28 @@ export function SignatureStatusChip({ itemId }: { itemId: string }) {
       </div>
     </details>
   )
+}
+
+/** Signature state of one PDF item (`GET /api/items/{id}/signature`). */
+export function SignatureStatusChip({ itemId }: { itemId: string }) {
+  const query = useQuery({
+    queryKey: ['signing', 'signature', itemId],
+    queryFn: ({ signal }) => signingApi.getItemSignature(itemId, signal),
+  })
+
+  if (query.isPending) {
+    return (
+      <p data-testid="signature-chip-loading" className="text-xs text-ink-3">
+        Memeriksa tanda tangan...
+      </p>
+    )
+  }
+  if (query.isError) {
+    return (
+      <p data-testid="signature-chip-error" className="text-xs text-ink-3">
+        Status tanda tangan tidak dapat dimuat.
+      </p>
+    )
+  }
+  return <SignatureStatusView status={query.data} />
 }

@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import {
   FileCheck2,
+  FileSignature,
   FileText,
   Gauge,
   Gavel,
@@ -44,10 +45,12 @@ const NAV_BY_ROLE: Record<UserRole, NavItem[]> = {
     { to: '/profile', label: 'Submission Personal', Icon: FileText },
     { to: '/team/submission', label: 'Submission Tim', Icon: Send },
     { to: '/sharing', label: 'Berbagi Data', Icon: Share2 },
+    { to: '/verify-pdf', label: 'Verifikasi PDF', Icon: FileSignature },
     { to: '/encryption-inspector', label: 'Encryption Inspector', Icon: ShieldCheck },
   ],
   juri: [
     { to: '/juri/teams', label: 'Home', Icon: Home, end: true },
+    { to: '/verify-pdf', label: 'Verifikasi PDF', Icon: FileSignature },
     { to: '/encryption-inspector', label: 'Encryption Inspector', Icon: ShieldCheck },
   ],
   superadmin: [
@@ -57,6 +60,7 @@ const NAV_BY_ROLE: Record<UserRole, NavItem[]> = {
     { to: '/admin/settings', label: 'Pengaturan', Icon: SlidersHorizontal },
     { to: '/admin/audit-logs', label: 'Audit Log', Icon: ScrollText },
     { to: '/admin/benchmarks', label: 'Benchmarks', Icon: Gauge },
+    { to: '/verify-pdf', label: 'Verifikasi PDF', Icon: FileSignature },
     { to: '/encryption-inspector', label: 'Encryption Inspector', Icon: ShieldCheck },
   ],
 }
