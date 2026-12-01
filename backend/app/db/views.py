@@ -93,6 +93,7 @@ def team_data(db: sqlite3.Connection, team: sqlite3.Row) -> dict:
                 "full_name": profile["full_name"],
                 "is_leader": row["user_id"] == team["leader_id"],
                 "profile_complete": profile["profile_complete"],
+                "verification_status": profile["verification_status"],
                 "documents_complete": documents_data(db, row["user_id"])[
                     "documents_complete"
                 ],
