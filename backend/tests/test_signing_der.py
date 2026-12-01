@@ -1,6 +1,6 @@
 import pytest
 
-from app.signing.der import encode_length, integer, tlv
+from app.signing.der import boolean, encode_length, integer, tlv
 
 
 @pytest.mark.parametrize(
@@ -60,3 +60,8 @@ def test_integer_uses_minimal_positive_der_encoding(value: int, expected: bytes)
 def test_integer_rejects_negative_values() -> None:
     with pytest.raises(ValueError):
         integer(-1)
+
+
+@pytest.mark.parametrize(("value", "expected"), [(True, "01 01 ff"), (False, "01 01 00")])
+def test_boolean_uses_canonical_der_encoding(value: bool, expected: str) -> None:
+    assert boolean(value) == bytes.fromhex(expected)

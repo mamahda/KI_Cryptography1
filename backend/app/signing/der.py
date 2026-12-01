@@ -29,7 +29,7 @@ def integer(value: int) -> bytes:
 
 
 def boolean(value: bool) -> bytes:
-    raise NotImplementedError
+    return tlv(0x01, b"\xff" if value else b"\x00")
 
 
 def null() -> bytes:
