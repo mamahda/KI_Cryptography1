@@ -35,6 +35,7 @@ function readyTeam(overrides: Partial<Team> = {}): Team {
         full_name: 'Budi Santoso',
         is_leader: true,
         profile_complete: true,
+        verification_status: 'terverifikasi',
         documents_complete: true,
       },
       {
@@ -42,6 +43,7 @@ function readyTeam(overrides: Partial<Team> = {}): Team {
         full_name: 'Sari Dewi',
         is_leader: false,
         profile_complete: true,
+        verification_status: 'terverifikasi',
         documents_complete: true,
       },
     ],
@@ -78,11 +80,11 @@ function signInAs(email: string) {
   return sessionUser
 }
 
-function renderWorkspace() {
-  return renderWithProviders(<AppRoutes />, { routerProps: { initialEntries: ['/dashboard'] } })
+function renderWorkspace(route = '/team') {
+  return renderWithProviders(<AppRoutes />, { routerProps: { initialEntries: [route] } })
 }
 
-describe('Team & Submission Workspace', () => {
+describe('Tim and Submission Tim pages', () => {
   beforeEach(() => {
     useAuthStore.getState().clearSession()
   })
@@ -173,6 +175,10 @@ describe('Team & Submission Workspace', () => {
     expect(within(memberRow).getByText('Profil')).toBeInTheDocument()
     expect(within(memberRow).getByText('Dokumen')).toBeInTheDocument()
 
+    // Each member's own verification status is visible to the team.
+    expect(within(leaderRow).getByText('Menunggu verifikasi')).toBeInTheDocument()
+    expect(within(memberRow).getByText('Belum lengkap')).toBeInTheDocument()
+
     expect(screen.getByTestId('member-readiness-summary')).toHaveTextContent(
       '1/2 anggota lengkap',
     )
@@ -244,15 +250,17 @@ describe('Team & Submission Workspace', () => {
 
   it('shows leader submission controls only to the leader', async () => {
     signInAs('sari@mahasiswa.ac.id')
-    renderWorkspace()
+    renderWorkspace('/team/submission')
 
-    await screen.findByTestId('team-card')
+    await screen.findByTestId('member-submission-view')
     expect(screen.queryByTestId('leader-submission-section')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('file-input-proposal')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Submit Final/i })).not.toBeInTheDocument()
   })
 
   it('lists the outstanding finalize requirements for the leader', async () => {
     signInAs('budi@mahasiswa.ac.id')
-    renderWorkspace()
+    renderWorkspace('/team/submission')
 
     const checklist = await screen.findByTestId('finalize-checklist')
     expect(within(checklist).getByText(/Proposal PDF/i)).toBeInTheDocument()
@@ -272,7 +280,7 @@ describe('Team & Submission Workspace', () => {
       }),
     )
 
-    renderWorkspace()
+    renderWorkspace('/team/submission')
 
     await screen.findByTestId('leader-submission-section')
     await user.upload(
@@ -296,7 +304,7 @@ describe('Team & Submission Workspace', () => {
       }),
     )
 
-    renderWorkspace()
+    renderWorkspace('/team/submission')
 
     await screen.findByTestId('leader-submission-section')
     const notAPdf = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])],
@@ -310,7 +318,7 @@ describe('Team & Submission Workspace', () => {
   it('uploads a valid proposal PDF and shows its filename', async () => {
     const user = userEvent.setup()
     signInAs('budi@mahasiswa.ac.id')
-    renderWorkspace()
+    renderWorkspace('/team/submission')
 
     await screen.findByTestId('leader-submission-section')
     await user.upload(
@@ -333,7 +341,7 @@ describe('Team & Submission Workspace', () => {
       }),
     )
 
-    renderWorkspace()
+    renderWorkspace('/team/submission')
 
     await screen.findByTestId('leader-submission-section')
     await user.type(screen.getByLabelText(/Repositori GitHub/i), 'https://gitlab.com/a/b')
@@ -346,7 +354,7 @@ describe('Team & Submission Workspace', () => {
   it('saves a valid GitHub repo URL', async () => {
     const user = userEvent.setup()
     signInAs('budi@mahasiswa.ac.id')
-    renderWorkspace()
+    renderWorkspace('/team/submission')
 
     await screen.findByTestId('leader-submission-section')
     await user.type(
@@ -362,7 +370,7 @@ describe('Team & Submission Workspace', () => {
 
   it('blocks Submit Final while requirements are still missing', async () => {
     signInAs('budi@mahasiswa.ac.id')
-    renderWorkspace()
+    renderWorkspace('/team/submission')
 
     await screen.findByTestId('leader-submission-section')
     expect(screen.getByRole('button', { name: /Submit Final/i })).toBeDisabled()
@@ -384,7 +392,7 @@ describe('Team & Submission Workspace', () => {
       ),
     )
 
-    renderWorkspace()
+    renderWorkspace('/team/submission')
 
     await screen.findByTestId('leader-submission-section')
     await user.click(screen.getByRole('button', { name: /Submit Final/i }))
@@ -411,7 +419,7 @@ describe('Team & Submission Workspace', () => {
       }),
     )
 
-    renderWorkspace()
+    renderWorkspace('/team/submission')
 
     await screen.findByTestId('leader-submission-section')
     await user.click(screen.getByRole('button', { name: /Submit Final/i }))
@@ -446,7 +454,7 @@ describe('Team & Submission Workspace', () => {
       ),
     )
 
-    renderWorkspace()
+    renderWorkspace('/team/submission')
 
     await screen.findByTestId('leader-submission-section')
     await user.click(screen.getByRole('button', { name: /Submit Final/i }))

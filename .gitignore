@@ -1,3 +1,5 @@
+.docs/
+
 # Server secrets
 .env
 .env.*
@@ -58,3 +60,5 @@ lerna-debug.log*
 *.njsproj
 *.sln
 *.sw?
+
+.claude/

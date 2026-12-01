@@ -242,6 +242,7 @@ function createInitialStateData(policyVersion: string): {
         full_name: 'Budi Santoso',
         is_leader: true,
         profile_complete: true,
+        verification_status: 'menunggu',
         documents_complete: true,
       },
       {
@@ -249,6 +250,7 @@ function createInitialStateData(policyVersion: string): {
         full_name: 'Sari Dewi',
         is_leader: false,
         profile_complete: true,
+        verification_status: 'belum_lengkap',
         documents_complete: false,
       },
     ],
@@ -738,13 +740,6 @@ export function setMockRegistrationDeadline(deadlineIso: string): void {
   mockState.settings = {
     ...mockState.settings,
     registration_deadline: deadlineIso,
-  }
-}
-
-export function setMockMaxTeamSize(maxTeamSize: number): void {
-  mockState.settings = {
-    ...mockState.settings,
-    max_team_size: maxTeamSize,
   }
 }
 
@@ -1905,6 +1900,7 @@ export const handlers = [
           full_name: record.profile.full_name,
           is_leader: true,
           profile_complete: record.profile.profile_complete,
+          verification_status: record.profile.verification_status,
           documents_complete: record.documents.documents_complete,
         },
       ],
@@ -2028,6 +2024,7 @@ export const handlers = [
           full_name: record.profile.full_name,
           is_leader: false,
           profile_complete: record.profile.profile_complete,
+          verification_status: record.profile.verification_status,
           documents_complete: record.documents.documents_complete,
         },
       ],
