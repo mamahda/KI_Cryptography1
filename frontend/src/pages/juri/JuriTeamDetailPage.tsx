@@ -3,6 +3,7 @@ import { AlertCircle, ArrowLeft, Crown, ExternalLink, GitBranch } from 'lucide-r
 import { Link, useParams } from 'react-router-dom'
 import { apiClient, isApiClientError } from '@/api'
 import { ItemBlobViewer } from '@/components/ui/ItemBlobViewer'
+import { SignatureStatusChip } from '@/components/ui/SignatureStatusChip'
 import {
   CARD,
   FOCUS,
@@ -100,6 +101,7 @@ export function JuriTeamDetailPage() {
             </h2>
 
             <div className="mt-3 space-y-4">
+              {team.proposal ? <SignatureStatusChip itemId={team.proposal.item_id} /> : null}
               <ItemBlobViewer
                 field="proposal"
                 label="Proposal PDF"

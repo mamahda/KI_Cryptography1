@@ -64,7 +64,7 @@ describe('ParticipantDashboardPage', () => {
       'Menunggu verifikasi',
     )
     // Budi: personal complete; team joined but Sari's documents are missing; no team work yet.
-    expect(screen.getByTestId('todo-summary')).toHaveTextContent('6 dari 11 langkah selesai')
+    expect(screen.getByTestId('todo-summary')).toHaveTextContent('6 dari 12 langkah selesai')
 
     const personal = screen.getByTestId('todo-personal')
     expect(within(personal).getByText('Semua sudah dikumpulkan')).toBeInTheDocument()
@@ -78,6 +78,7 @@ describe('ParticipantDashboardPage', () => {
     const submission = screen.getByTestId('todo-team-submission')
     for (const label of [
       'Unggah proposal PDF',
+      'Proposal ditandatangani ketua',
       'Unggah video demo MP4',
       'Simpan link repositori GitHub',
       'Submit final',
