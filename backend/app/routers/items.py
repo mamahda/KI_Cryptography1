@@ -199,20 +199,10 @@ def _parse_range(header: str | None, size: int) -> tuple[int, int] | None:
     return (start, end) if 0 <= start <= end < size else None
 
 
-@router.get("/items/{item_id}")
-def open_item(
-    item_id: str,
-    request: Request,
-    download: bool = False,
-    current_user: CurrentUser = Depends(get_current_user),
-    db: sqlite3.Connection = Depends(get_db),
-    settings: Settings = Depends(get_settings),
-) -> Response:
-    # Item yang tidak ada dan yang tidak boleh dibuka sama-sama dijawab 404.
-    item = get_item(db, item_id)
-    if item is None or item["shredded_at"] is not None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND)
-
+def can_open_item(
+    db: sqlite3.Connection, current_user: CurrentUser, item: sqlite3.Row
+) -> tuple[bool, bool]:
+    """(boleh dibuka, milik sendiri atau tim sendiri). Dipakai isi item dan status tanda tangannya."""
     is_mine = item["owner_user_id"] == current_user.id
     if item["owner_team_id"] is not None:
         is_mine = (
@@ -232,6 +222,23 @@ def open_item(
             ).fetchone()
             is not None
         )
+    return can_open, is_mine
+
+
+@router.get("/items/{item_id}")
+def open_item(
+    item_id: str,
+    request: Request,
+    download: bool = False,
+    current_user: CurrentUser = Depends(get_current_user),
+    db: sqlite3.Connection = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> Response:
+    # Item yang tidak ada dan yang tidak boleh dibuka sama-sama dijawab 404.
+    item = get_item(db, item_id)
+    if item is None or item["shredded_at"] is not None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+    can_open, is_mine = can_open_item(db, current_user, item)
     if not can_open:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
