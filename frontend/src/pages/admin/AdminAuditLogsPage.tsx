@@ -26,6 +26,10 @@ const ACTION_LABELS: Record<AuditAction, string> = {
   update_settings: 'Mengubah pengaturan',
   integrity_failure: 'Kegagalan integritas ciphertext',
   login_failed: 'Login gagal',
+  signing_key_registered: 'Mendaftarkan kunci tanda tangan',
+  signing_key_revoked: 'Mencabut kunci tanda tangan',
+  sign_proposal: 'Menandatangani proposal',
+  verify_signature: 'Memeriksa tanda tangan dokumen',
 }
 
 /**

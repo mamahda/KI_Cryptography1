@@ -36,6 +36,7 @@ const FINALIZE_MISSING_LABELS: Record<FinalizeMissingItem, string> = {
   repo_url: 'URL Repositori GitHub belum disimpan',
   min_members: 'Jumlah anggota tim belum mencapai batas minimum',
   members_incomplete: 'Masih ada anggota yang belum melengkapi profil/dokumen',
+  proposal_unsigned: 'Proposal belum ditandatangani ketua',
 }
 
 function describeError(error: unknown, fallback: string): string {

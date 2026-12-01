@@ -35,6 +35,7 @@ describe('src/api TypeScript Contracts & Error Models', () => {
       'repo_url',
       'min_members',
       'members_incomplete',
+      'proposal_unsigned',
     ])
     expect(AUDIT_ACTIONS).toContain('integrity_failure')
     expect(API_ERROR_CODES).toContain('consent_required')

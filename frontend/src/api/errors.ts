@@ -58,6 +58,7 @@ export type FinalizeMissingReason =
   | 'repo_url'
   | 'min_members'
   | 'members_incomplete'
+  | 'proposal_unsigned'
 
 export interface ApiErrorDetails {
   fields?: Record<string, string>

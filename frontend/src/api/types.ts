@@ -47,6 +47,10 @@ export const AUDIT_ACTIONS = [
   'update_settings',
   'integrity_failure',
   'login_failed',
+  'signing_key_registered',
+  'signing_key_revoked',
+  'sign_proposal',
+  'verify_signature',
 ] as const
 export type AuditAction = (typeof AUDIT_ACTIONS)[number]
 
@@ -56,6 +60,7 @@ export const FINALIZE_MISSING_ITEMS = [
   'repo_url',
   'min_members',
   'members_incomplete',
+  'proposal_unsigned',
 ] as const
 export type FinalizeMissingItem = FinalizeMissingReason
 
@@ -114,6 +119,7 @@ export interface TeamSubmission {
   proposal: ItemMeta | null
   video: ItemMeta | null
   repo_url: string | null
+  proposal_signed?: boolean
 }
 
 export interface Team {

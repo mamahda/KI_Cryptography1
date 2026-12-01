@@ -1,0 +1,131 @@
+"""Encoder dan parser DER buatan sendiri (A1). Kontrak 3.3. STUB fase 0: isi oleh Anggota 1."""
+from dataclasses import dataclass
+from datetime import datetime
+
+
+def encode_length(n: int) -> bytes:
+    raise NotImplementedError
+
+
+def tlv(tag: int, content: bytes) -> bytes:
+    raise NotImplementedError
+
+
+def integer(value: int) -> bytes:
+    raise NotImplementedError
+
+
+def boolean(value: bool) -> bytes:
+    raise NotImplementedError
+
+
+def null() -> bytes:
+    raise NotImplementedError
+
+
+def oid(dotted: str) -> bytes:
+    raise NotImplementedError
+
+
+def octet_string(data: bytes) -> bytes:
+    raise NotImplementedError
+
+
+def bit_string(data: bytes, unused_bits: int = 0) -> bytes:
+    raise NotImplementedError
+
+
+def utf8_string(s: str) -> bytes:
+    raise NotImplementedError
+
+
+def printable_string(s: str) -> bytes:
+    raise NotImplementedError
+
+
+def utc_time(dt: datetime) -> bytes:
+    raise NotImplementedError
+
+
+def sequence(*items: bytes) -> bytes:
+    raise NotImplementedError
+
+
+def set_of(*items: bytes) -> bytes:
+    raise NotImplementedError
+
+
+def explicit(n: int, inner: bytes) -> bytes:
+    raise NotImplementedError
+
+
+def implicit_constructed(n: int, content: bytes) -> bytes:
+    raise NotImplementedError
+
+
+def implicit_primitive(n: int, content: bytes) -> bytes:
+    raise NotImplementedError
+
+
+@dataclass(frozen=True)
+class Node:
+    tag: int          # byte tag (mis. 0x30)
+    offset: int       # posisi awal TLV di buffer induk
+    header_len: int
+    length: int       # panjang isi
+    raw: bytes        # seluruh TLV (header + isi)
+
+    @property
+    def content(self) -> bytes:
+        raise NotImplementedError
+
+    @property
+    def constructed(self) -> bool:
+        raise NotImplementedError
+
+    def children(self) -> list["Node"]:
+        raise NotImplementedError
+
+
+def parse(data: bytes) -> Node:
+    raise NotImplementedError
+
+
+def parse_prefix(data: bytes) -> Node:
+    raise NotImplementedError
+
+
+def parse_all(content: bytes) -> list[Node]:
+    raise NotImplementedError
+
+
+def read_integer(node: Node) -> int:
+    raise NotImplementedError
+
+
+def read_boolean(node: Node) -> bool:
+    raise NotImplementedError
+
+
+def read_oid(node: Node) -> str:
+    raise NotImplementedError
+
+
+def read_octet_string(node: Node) -> bytes:
+    raise NotImplementedError
+
+
+def read_bit_string(node: Node) -> tuple[int, bytes]:
+    raise NotImplementedError
+
+
+def read_string(node: Node) -> str:
+    raise NotImplementedError
+
+
+def read_time(node: Node) -> datetime:
+    raise NotImplementedError
+
+
+def expect(node: Node, tag: int) -> Node:
+    raise NotImplementedError
