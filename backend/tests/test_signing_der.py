@@ -1,0 +1,28 @@
+import pytest
+
+from app.signing.der import encode_length
+
+
+@pytest.mark.parametrize(
+    ("length", "expected"),
+    [
+        (0, "00"),
+        (127, "7f"),
+        (128, "81 80"),
+        (255, "81 ff"),
+        (256, "82 01 00"),
+        (65535, "82 ff ff"),
+        (65536, "83 01 00 00"),
+        (16777215, "83 ff ff ff"),
+        (16777216, "84 01 00 00 00"),
+        (0xFFFFFFFF, "84 ff ff ff ff"),
+    ],
+)
+def test_encode_length_uses_shortest_der_encoding(length: int, expected: str) -> None:
+    assert encode_length(length) == bytes.fromhex(expected)
+
+
+@pytest.mark.parametrize("length", [-1, 0x100000000])
+def test_encode_length_rejects_lengths_outside_contract(length: int) -> None:
+    with pytest.raises(ValueError):
+        encode_length(length)

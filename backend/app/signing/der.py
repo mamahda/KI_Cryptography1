@@ -4,7 +4,13 @@ from datetime import datetime
 
 
 def encode_length(n: int) -> bytes:
-    raise NotImplementedError
+    if not 0 <= n <= 0xFFFFFFFF:
+        raise ValueError("Panjang DER harus antara 0 dan 4294967295")
+    if n < 128:
+        return bytes([n])
+
+    byte_count = (n.bit_length() + 7) // 8
+    return bytes([0x80 | byte_count]) + n.to_bytes(byte_count, "big")
 
 
 def tlv(tag: int, content: bytes) -> bytes:
