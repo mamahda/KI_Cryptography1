@@ -106,6 +106,7 @@ export interface TeamMember {
   full_name: string | null
   is_leader: boolean
   profile_complete: boolean
+  verification_status: VerificationStatus
   documents_complete: boolean
 }
 

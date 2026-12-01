@@ -35,6 +35,7 @@ function readyTeam(overrides: Partial<Team> = {}): Team {
         full_name: 'Budi Santoso',
         is_leader: true,
         profile_complete: true,
+        verification_status: 'terverifikasi',
         documents_complete: true,
       },
       {
@@ -42,6 +43,7 @@ function readyTeam(overrides: Partial<Team> = {}): Team {
         full_name: 'Sari Dewi',
         is_leader: false,
         profile_complete: true,
+        verification_status: 'terverifikasi',
         documents_complete: true,
       },
     ],
@@ -172,6 +174,10 @@ describe('Team & Submission Workspace', () => {
     expect(within(memberRow).getByText('Sari Dewi')).toBeInTheDocument()
     expect(within(memberRow).getByText('Profil')).toBeInTheDocument()
     expect(within(memberRow).getByText('Dokumen')).toBeInTheDocument()
+
+    // Each member's own verification status is visible to the team.
+    expect(within(leaderRow).getByText('Menunggu verifikasi')).toBeInTheDocument()
+    expect(within(memberRow).getByText('Belum lengkap')).toBeInTheDocument()
 
     expect(screen.getByTestId('member-readiness-summary')).toHaveTextContent(
       '1/2 anggota lengkap',

@@ -31,6 +31,7 @@ import { formatBytes, PROPOSAL_MAX_BYTES, validateProposalFile } from '@/lib/fil
 import { validateInviteCode, validateRepoUrl, validateTeamName } from '@/lib/teamValidation'
 import { useAuthStore } from '@/stores/authStore'
 import { SECTION_HEADING } from '@/components/ui/tokens'
+import { VerificationStatusChip } from '@/components/ui/VerificationStatusChip'
 
 const TEAM_STATUS_COPY: Record<Team['status'], { label: string; className: string }> = {
   draft: {
@@ -502,6 +503,7 @@ export function TeamSection() {
                     {isSelf && <span className="text-xs text-ink-3">(Anda)</span>}
                     <ReadinessChip ready={member.profile_complete} label="Profil" />
                     <ReadinessChip ready={member.documents_complete} label="Dokumen" />
+                    <VerificationStatusChip status={member.verification_status} />
                   </span>
 
                   {isLeader && !isLocked && !member.is_leader && (

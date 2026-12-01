@@ -85,6 +85,7 @@ describe('src/api TypeScript Contracts & Error Models', () => {
           full_name: 'Budi Santoso',
           is_leader: true,
           profile_complete: true,
+          verification_status: 'menunggu',
           documents_complete: true,
         },
       ],
