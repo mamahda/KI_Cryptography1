@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ShieldAlert, ShieldCheck, ShieldX } from 'lucide-react'
+import { ShieldAlert, ShieldCheck, ShieldQuestion, ShieldX } from 'lucide-react'
 import { signingApi, type SignatureStatus, type SignatureVerdict } from '@/api'
 import { formatTimestamp } from '@/lib/datetime'
 
@@ -28,6 +28,13 @@ const VERDICT_COPY: Record<
   },
 }
 
+/** "Not signed yet" is an ordinary state before signing, so it stays neutral instead of red. */
+const UNSIGNED_COPY = {
+  label: 'Belum ditandatangani',
+  className: 'border-edge bg-well text-ink-2',
+  Icon: ShieldQuestion,
+}
+
 function warningReasons(status: SignatureStatus): string[] {
   const reasons: string[] = []
   if (!status.certificate_registered) {
@@ -50,8 +57,8 @@ export function SignatureStatusView({
   status: SignatureStatus
   defaultOpen?: boolean
 }) {
-  const { label, className, Icon } = VERDICT_COPY[status.verdict]
-  const chipLabel = status.status === 'unsigned' ? 'Belum ditandatangani' : label
+  const { label, className, Icon } =
+    status.status === 'unsigned' ? UNSIGNED_COPY : VERDICT_COPY[status.verdict]
   const reasons = status.verdict === 'warning' ? warningReasons(status) : []
 
   return (
@@ -65,7 +72,7 @@ export function SignatureStatusView({
         className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-medium whitespace-nowrap ${className}`}
       >
         <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />
-        {chipLabel}
+        {label}
       </summary>
       <div className="mt-2 space-y-1 text-ink-3">
         <p>{status.message}</p>

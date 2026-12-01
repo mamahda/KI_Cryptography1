@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { configure, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -26,6 +26,9 @@ vi.mock('@/lib/signing/rsaPkcs1', () => ({
 }))
 
 const PASSPHRASE = 'frasa-rahasia-panjang'
+
+// Key generation runs PBKDF2 with 600k iterations; give async queries room when workers compete for CPU.
+configure({ asyncUtilTimeout: 15_000 })
 
 function signIn(email: string) {
   const user = seedMockActiveSession(email)

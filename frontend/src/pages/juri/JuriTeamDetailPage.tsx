@@ -101,13 +101,21 @@ export function JuriTeamDetailPage() {
             </h2>
 
             <div className="mt-3 space-y-4">
-              {team.proposal ? <SignatureStatusChip itemId={team.proposal.item_id} /> : null}
               <ItemBlobViewer
                 field="proposal"
                 label="Proposal PDF"
                 item={team.proposal}
                 emptyText="Tidak ada berkas yang disubmit."
               />
+              {team.proposal ? (
+                <div
+                  data-testid="proposal-signature"
+                  className="flex flex-wrap items-start gap-x-3 gap-y-1 px-1"
+                >
+                  <span className="text-xs text-ink-3">Tanda tangan proposal</span>
+                  <SignatureStatusChip itemId={team.proposal.item_id} />
+                </div>
+              ) : null}
               <ItemBlobViewer
                 field="video"
                 label="Video Demo MP4"

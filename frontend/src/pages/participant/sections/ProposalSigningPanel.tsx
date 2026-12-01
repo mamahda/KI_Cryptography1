@@ -14,11 +14,10 @@ import {
   BTN_DANGER,
   BTN_PRIMARY,
   BTN_SECONDARY,
-  CARD,
   INPUT,
   LABEL,
   RECESSED,
-  SECTION_HEADING,
+  WELL,
 } from '@/components/ui/tokens'
 import { fromBase64, toBase64, toHex } from '@/lib/signing/bytes'
 import { generateSigningKey, unlockSigningKey } from '@/lib/signing/keyBackup'
@@ -224,11 +223,11 @@ export function ProposalSigningPanel({ proposal }: { proposal: ItemMeta | null }
 
   return (
     <section
-      className={`${CARD} p-6`}
+      className={`${WELL} px-3.5 py-3`}
       aria-labelledby="signing-heading"
       data-testid="signing-panel"
     >
-      <h3 id="signing-heading" className={SECTION_HEADING}>
+      <h3 id="signing-heading" className="flex items-center gap-2 text-sm text-ink-2">
         Tanda tangan proposal
       </h3>
 
