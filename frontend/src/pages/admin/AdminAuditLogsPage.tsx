@@ -213,7 +213,8 @@ export function AdminAuditLogsPage() {
         {rows.length > 0 ? (
           <>
             <div className={`mt-3 ${WELL} overflow-x-auto`}>
-              <table data-testid="audit-logs-table" className="w-full border-collapse">
+              {/* A floor width keeps rows short on a phone; the well scrolls sideways instead. */}
+              <table data-testid="audit-logs-table" className="w-full min-w-[44rem] border-collapse">
                 <caption className="sr-only">
                   Entri audit log terbaru lebih dahulu, beserta aktor, aksi, dan objeknya
                 </caption>
