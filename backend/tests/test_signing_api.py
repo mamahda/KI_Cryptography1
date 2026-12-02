@@ -1,18 +1,15 @@
 """Test API tanda tangan digital (Anggota 3, kontrak 3.9–3.11).
 
-Test tanpa tanda `skip` hanya menguji logika A3 (akses, urutan error, sesi, DB) dan jalan
-walau modul A1/A2 masih stub. Test alur kripto asli di-skip sampai tahap A1/A2 ada di main.
+Test "without_crypto" menguji logika A3 (akses, urutan error, sesi, aturan DB) dengan
+sertifikat palsu di DB. Test "real_crypto" menjalankan alur penuh dengan modul A1 dan A2.
 """
 
 import base64
-import hashlib
 from contextlib import closing
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
-import pytest
-
-from signing_helpers import make_pdf, make_user_key
+from signing_helpers import make_pdf, make_user_key, register_signing_key
 from test_api_contract import client, headers, login, register_complete  # noqa: F401 (fixture)
 
 PDF_UPLOAD = {"Content-Type": "application/octet-stream", "X-Filename": "proposal.pdf"}
@@ -144,6 +141,17 @@ def test_signing_key_rules_without_crypto(client):
     actions = [log["action"] for log in client.get("/api/admin/audit-logs").json()["items"]]
     assert "signing_key_revoked" in actions
 
+    from app.db.items import shred_field
+
+    with db_connection() as db:
+        shred_field(db, owner_user_id=user["id"], field="full_name")
+        db.commit()
+    login(client, "peserta@example.com")
+    body = {"challenge_id": "apa-saja", "public_key_spki_b64": "AAAA", "pop_signature_b64": "AAAA"}
+    response = client.post("/api/signing/keys", json=body, headers=headers(client))
+    assert response.status_code == 409
+    assert error_code(response) == "profile_incomplete"
+
 
 def test_proposal_sign_and_signature_rules_without_crypto(client):
     setup = create_team_with_member(client)
@@ -166,6 +174,26 @@ def test_proposal_sign_and_signature_rules_without_crypto(client):
         db.commit()
     response = client.post("/api/teams/me/proposal/sign/prepare", json={}, headers=headers(client))
     assert error_code(response) == "already_signed"
+    team = client.get("/api/teams/me").json()["team"]
+    assert team["submission"]["proposal_signed"] is True
+    assert "proposal_unsigned" not in team["finalize_missing"]
+
+    proposal_id = upload_proposal(client, b"%PDF-1.4\nrevisi")  # item baru: tanda tangan lama gugur (K9)
+    team = client.get("/api/teams/me").json()["team"]
+    assert team["submission"]["proposal_signed"] is False
+    assert "proposal_unsigned" in team["finalize_missing"]
+    response = client.post("/api/teams/me/finalize", json={"confirm": True}, headers=headers(client))
+    assert error_code(response) == "finalize_requirements"
+    assert "proposal_unsigned" in response.json()["error"]["details"]["missing"]
+
+    with db_connection() as db:  # sertifikat dicabut: proposal tidak lagi dianggap bertanda tangan
+        record_signature(
+            db, item_id=proposal_id, signer_user_id=leader_id, certificate_id=certificate_id, pdf_sha256=b"\x00" * 32,
+        )
+        db.commit()
+    assert client.get("/api/teams/me").json()["team"]["submission"]["proposal_signed"] is True
+    assert client.delete("/api/signing/keys/me", headers=headers(client)).status_code == 204
+    assert client.get("/api/teams/me").json()["team"]["submission"]["proposal_signed"] is False
 
     body = {"session_id": "tidak-ada", "signature_b64": "AAAA"}
     response = client.post("/api/teams/me/proposal/sign/complete", json=body, headers=headers(client))
@@ -200,29 +228,6 @@ def test_proposal_sign_and_signature_rules_without_crypto(client):
     assert response.status_code == 400
 
 
-# ---------------------------------------------------------------------------
-# Alur kripto asli. Buka skip setelah tahapnya masuk main dan ensure_ca terpasang di lifespan.
-# ---------------------------------------------------------------------------
-
-
-def register_signing_key(client, user_id: str, n: int, d: int, spki: bytes, *, tamper=False):
-    from app.signing.constants import POP_PREFIX
-    from app.signing.rsa_pkcs1 import sign_message
-
-    challenge = client.post("/api/signing/keys/challenge", headers=headers(client)).json()
-    message = "|".join(
-        [POP_PREFIX, user_id, challenge["challenge_b64"], hashlib.sha256(spki).hexdigest()]
-    ).encode()
-    signature = sign_message(message + (b"!" if tamper else b""), n, d)
-    body = {
-        "challenge_id": challenge["challenge_id"],
-        "public_key_spki_b64": b64(spki),
-        "pop_signature_b64": b64(signature),
-    }
-    return client.post("/api/signing/keys", json=body, headers=headers(client)), body
-
-
-@pytest.mark.skip(reason="menunggu der.py, rsa_pkcs1.py, x509.py, dan wrap_secret dari A1 (tahap 1-2)")
 def test_key_registration_with_real_crypto(client):
     from app.signing.x509 import parse_certificate
 
@@ -261,8 +266,8 @@ def test_key_registration_with_real_crypto(client):
     assert client.post("/api/signing/keys/challenge", headers=headers(client)).status_code == 403
 
 
-@pytest.mark.skip(reason="menunggu tahap 1-2 dari A1 dan pdf.py, cms.py, verify.py dari A2 (tahap 3-4)")
-def test_proposal_signing_flow_with_real_crypto(client):
+def test_proposal_signing_flow_with_real_crypto(client, monkeypatch):
+    from app.routers import signing as signing_router
     from app.signing.rsa_pkcs1 import sign_message
 
     setup = create_team_with_member(client)
@@ -293,6 +298,14 @@ def test_proposal_signing_flow_with_real_crypto(client):
     upload_proposal(client, original)  # proposal diganti di antara prepare dan complete
     signature = sign_message(base64.b64decode(prepared["signed_attrs_b64"]), n, d)
     assert error_code(complete(prepared["session_id"], signature)) == "proposal_changed"
+
+    prepared = prepare()
+    signature = sign_message(base64.b64decode(prepared["signed_attrs_b64"]), n, d)
+    with monkeypatch.context() as patch:
+        patch.setattr(signing_router, "verify_pdf", lambda *args, **kwargs: SimpleNamespace(status="malformed"))
+        response = complete(prepared["session_id"], signature)
+    assert response.status_code == 422
+    assert error_code(response) == "signed_pdf_invalid"
 
     prepared = prepare()
     signature = sign_message(base64.b64decode(prepared["signed_attrs_b64"]), n, d)
