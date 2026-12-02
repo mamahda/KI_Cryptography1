@@ -16,7 +16,9 @@ import { apiClient, isApiClientError, type FinalizeMissingItem, type Team } from
 import { formatBytes, PROPOSAL_MAX_BYTES, validateProposalFile } from '@/lib/fileValidation'
 import { validateRepoUrl } from '@/lib/teamValidation'
 import { useAuthStore } from '@/stores/authStore'
+import { SignatureStatusChip } from '@/components/ui/SignatureStatusChip'
 import { SECTION_HEADING } from '@/components/ui/tokens'
+import { ProposalSigningPanel } from '@/pages/participant/sections/ProposalSigningPanel'
 import { VideoSection } from '@/pages/participant/sections/VideoSection'
 
 const TEAM_STATUS_COPY: Record<Team['status'], { label: string; className: string }> = {
@@ -258,6 +260,12 @@ export function TeamSubmissionSection() {
             <p className="mt-2 text-xs text-ink-3">Belum ada proposal yang diunggah.</p>
           )}
 
+          {team.submission.proposal && (
+            <div className="mt-2">
+              <SignatureStatusChip itemId={team.submission.proposal.item_id} />
+            </div>
+          )}
+
           {canEdit && (
             <>
               <input
@@ -302,6 +310,8 @@ export function TeamSubmissionSection() {
             </p>
           )}
         </div>
+
+        {canEdit && <ProposalSigningPanel proposal={team.submission.proposal} />}
 
         {/* GitHub repository URL */}
         <div className="rounded-xl border border-edge bg-well px-3.5 py-3">
