@@ -258,6 +258,18 @@ describe('Tim and Submission Tim pages', () => {
     expect(screen.queryByRole('button', { name: /Submit Final/i })).not.toBeInTheDocument()
   })
 
+  it('shows the proposal signing panel to the leader only', async () => {
+    signInAs('budi@mahasiswa.ac.id')
+    const leaderView = renderWorkspace('/team/submission')
+    expect(await screen.findByTestId('signing-panel')).toBeInTheDocument()
+    leaderView.unmount()
+
+    signInAs('sari@mahasiswa.ac.id')
+    renderWorkspace('/team/submission')
+    await screen.findByTestId('member-submission-view')
+    expect(screen.queryByTestId('signing-panel')).not.toBeInTheDocument()
+  })
+
   it('lists the outstanding finalize requirements for the leader', async () => {
     signInAs('budi@mahasiswa.ac.id')
     renderWorkspace('/team/submission')
@@ -327,6 +339,7 @@ describe('Tim and Submission Tim pages', () => {
     )
 
     expect(await screen.findByTestId('proposal-meta')).toHaveTextContent('proposal-garuda.pdf')
+    expect(await screen.findByTestId('signature-chip')).toHaveTextContent('Belum ditandatangani')
   })
 
   it('rejects a repo URL that is not https://github.com/<owner>/<repo>', async () => {

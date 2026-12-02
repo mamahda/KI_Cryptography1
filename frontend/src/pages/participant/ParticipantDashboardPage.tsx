@@ -247,6 +247,10 @@ export function ParticipantDashboardPage() {
       note: team && !isTeamLeader ? 'Diunggah oleh ketua tim.' : undefined,
       items: [
         { label: 'Unggah proposal PDF', done: Boolean(team?.submission.proposal) },
+        {
+          label: 'Proposal ditandatangani ketua',
+          done: Boolean(team?.submission.proposal) && !finalizeMissing.includes('proposal_unsigned'),
+        },
         { label: 'Unggah video demo MP4', done: Boolean(team?.submission.video) },
         { label: 'Simpan link repositori GitHub', done: Boolean(team?.submission.repo_url) },
         { label: 'Submit final', done: team?.status === 'final' },

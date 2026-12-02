@@ -222,7 +222,6 @@ def test_extract_finds_a_direct_signature_in_nested_fields(cms_parser):
     assert extracted.cms_der == CMS
 
 
-@pytest.mark.skip(reason="menunggu der.py dari A1")
 def test_embed_and_extract_round_trip_with_real_der():
     prepared = prepare(make_pdf())
     signature, = extract_signatures(embed_cms(prepared, CMS))
