@@ -2,6 +2,8 @@
 import base64
 import hashlib
 import io
+from datetime import datetime
+from types import SimpleNamespace
 
 from Crypto.PublicKey import RSA
 from pypdf import PdfWriter
@@ -36,6 +38,31 @@ def make_user_key() -> tuple[int, int, bytes]:
     """Key RSA-2048 khusus test: (n, d, spki_der)."""
     key = RSA.generate(2048)
     return key.n, key.d, key.publickey().export_key(format="DER")
+
+
+def make_test_pki(now: datetime) -> SimpleNamespace:
+    """CA RSA-3072 + sertifikat user RSA-2048 (CN "Ketua Tim", serialNumber "user-1") khusus test."""
+    from app.signing import x509
+    from app.signing.constants import USER_ORGANIZATION, USER_VALIDITY
+
+    ca_der, ca_private_der = x509.generate_ca(now)
+    ca = x509.parse_certificate(ca_der)
+    ca_n, ca_d = x509.load_private_numbers(ca_private_der)
+    n, d, spki = make_user_key()
+    user_der = x509.issue_certificate(
+        subject_name_der=x509.build_name(
+            common_name="Ketua Tim", organization=USER_ORGANIZATION, user_id="user-1"
+        ),
+        subject_spki_der=spki,
+        is_ca=False,
+        issuer_name_der=ca.subject_der,
+        issuer_spki_der=ca.spki_der,
+        issuer_n=ca_n,
+        issuer_d=ca_d,
+        now=now,
+        validity=USER_VALIDITY,
+    )
+    return SimpleNamespace(ca_der=ca_der, user_der=user_der, n=n, d=d)
 
 
 def _csrf(client) -> dict:
